@@ -1,0 +1,23 @@
+# Samsung Galaxy M11 (SM-M115F, m11q), Qualcomm SDM450 / MSM8953.
+
+[boot_shim]
+requires_kernel_header = true
+
+# Must match m11qPkg/m11q.dsc and MemoryMapLib.c.
+[uefi_fd]
+base = 0x9C000000
+size = 0x300000
+
+[boot_image_kernel]
+kernel_compression = "gzip"
+append_dtb = true
+
+# Android header v1 + appended FDT is a build target, not yet validated on
+# Samsung ABL. The stock m11q boot image uses header v2.
+[boot_image]
+header_version = 1
+base = 0x80000000
+kernel_offset = 0x8000
+ramdisk_offset = 0x00800000
+tags_offset = 0x04800000
+pagesize = 2048
