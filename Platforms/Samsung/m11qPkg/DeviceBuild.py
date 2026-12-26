@@ -41,6 +41,28 @@ class CommonPlatform ():
         "Silicium-ACPI/Silicon/Qualcomm"
     )
 
+    @staticmethod
+    def GetOptionalPackagePaths ():
+        # m11q.dsc embeds UniXNU and DarwinBoot, which are not vendored into
+        # this repository. Use the canonical sibling checkout, or explicit
+        # directories (the former is where each package directory lives).
+        workspace = Path (CommonPlatform.WorkspaceRoot)
+        candidates = (
+            ("UNIXNU_PACKAGE_PATH", workspace.parent / "UniXNU" / "package"),
+            ("DARWINBOOT_PACKAGE_PATH", workspace.parent / "UniXNU" / "drivers" / "DarwinBoot"),
+        )
+
+        result = []
+        for variable, default in candidates:
+            directory = Path (os.environ.get (variable) or default)
+            if directory.is_dir ():
+                result.append (str (directory))
+        return result
+
+    @staticmethod
+    def GetPackagesPath ():
+        return list (CommonPlatform.PackagesPath) + CommonPlatform.GetOptionalPackagePaths ()
+
 # ####################################################################################### #
 #                         Configuration for Update & Setup                                #
 # ####################################################################################### #
@@ -103,7 +125,7 @@ class SettingsManager (UpdateSettingsManager, SetupSettingsManager, PrEvalSettin
         return "m11q"
 
     def GetPackagesPath (self):
-        return CommonPlatform.PackagesPath
+        return CommonPlatform.GetPackagesPath ()
 
 # ####################################################################################### #
 #                         Actual Configuration for Platform Build                         #
@@ -127,6 +149,8 @@ class PlatformBuilder (UefiBuilder, BuildSettingsManager):
 
         for a in CommonPlatform.PackagesPath:
             result.append(a)
+
+        result.extend (CommonPlatform.GetOptionalPackagePaths ())
 
         return result
 
