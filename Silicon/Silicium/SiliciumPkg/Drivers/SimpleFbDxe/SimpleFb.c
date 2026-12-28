@@ -165,8 +165,13 @@ SetFrameBufferModeDetails (
   mFrameBuffer.Mode->Mode    = 0;
 
   // Set Frame Buffer Range
+  UINT32 Pitch = FixedPcdGet32 (PcdFrameBufferPitch);
+  if (Pitch == 0) {
+    Pitch = Width * (ColorDepth / 8);
+  }
+
   mFrameBuffer.Mode->FrameBufferBase = BaseAddress;
-  mFrameBuffer.Mode->FrameBufferSize = Width * Height * (ColorDepth / 8);
+  mFrameBuffer.Mode->FrameBufferSize = Pitch * Height;
 
   // Set Mode Info Version
   mFrameBuffer.Mode->Info->Version = 0;
@@ -174,7 +179,7 @@ SetFrameBufferModeDetails (
   // Set Frame Buffer Infos
   mFrameBuffer.Mode->Info->HorizontalResolution = Width;
   mFrameBuffer.Mode->Info->VerticalResolution   = Height;
-  mFrameBuffer.Mode->Info->PixelsPerScanLine    = Width;
+  mFrameBuffer.Mode->Info->PixelsPerScanLine    = Pitch / (ColorDepth / 8);
 
   // Set Pixel Format
   switch (ColorDepth) {

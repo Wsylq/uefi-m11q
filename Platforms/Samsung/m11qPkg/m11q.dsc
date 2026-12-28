@@ -33,9 +33,12 @@
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosProcessorModel|"Snapdragon 450"
   gSiliciumPkgTokenSpaceGuid.PcdSmbiosProcessorPartNumber|"SDM450"
 
+  # ABL leaves the continuous-splash MDP scanning out 24bpp at 0x90001000
+  # (720x1560, 720-pixel stride, confirmed from the ABL log).
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferWidth|720
   gSiliciumPkgTokenSpaceGuid.PcdFrameBufferHeight|1560
-  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|32
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferColorDepth|24
+  gSiliciumPkgTokenSpaceGuid.PcdFrameBufferPitch|2160
 
   gQcomPkgTokenSpaceGuid.PcdPlatformType|"LA"
   gQcomPkgTokenSpaceGuid.PcdBuildXblHobs|FALSE
@@ -44,10 +47,12 @@
   gArmPlatformTokenSpaceGuid.PcdClusterCount|2
   gArmTokenSpaceGuid.PcdGicDistributorBase|0x0B000000
   gArmTokenSpaceGuid.PcdGicInterruptInterfaceBase|0x0B002000
-  gArmTokenSpaceGuid.PcdArmArchTimerSecIntrNum|1
-  gArmTokenSpaceGuid.PcdArmArchTimerIntrNum|2
-  gArmTokenSpaceGuid.PcdArmArchTimerVirtIntrNum|3
-  gArmTokenSpaceGuid.PcdArmArchTimerHypIntrNum|4
+  # Raw GICv2 INTIDs for the DTS <1 2>,<1 3>,<1 4>,<1 1> PPIs (16 + relative).
+  gArmTokenSpaceGuid.PcdArmArchTimerSecIntrNum|18
+  gArmTokenSpaceGuid.PcdArmArchTimerIntrNum|19
+  gArmTokenSpaceGuid.PcdArmArchTimerVirtIntrNum|20
+  gArmTokenSpaceGuid.PcdArmArchTimerHypIntrNum|17
+  gSiliciumPkgTokenSpaceGuid.PcdTimerFreqOverwrite|19200000
 
 [LibraryClasses]
   MemoryMapLib|m11qPkg/Library/MemoryMapLib/MemoryMapLib.inf

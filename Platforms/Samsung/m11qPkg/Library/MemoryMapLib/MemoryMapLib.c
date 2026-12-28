@@ -6,6 +6,9 @@ gMemoryDescriptor[] = {
   // Name, Address, Length, HobOption, ResourceType, ResourceAttribute, MemoryType, ArmAttribute
 
   // Regions owned by the boot chain and firmware.
+  // ABL passes the merged board FDT in x0 at 0x13400000; map it reserved so
+  // DXE can read the device tree before adding the rest of DRAM.
+  {"ABL FDT",           0x13400000, 0x00200000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
   {"Kernel",            0x80000000, 0x04A00000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
   {"Display Reserved",  0x90001000, 0x013FF000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
   {"DXE Heap",          0x96000000, 0x05C00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK},

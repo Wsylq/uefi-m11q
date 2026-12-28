@@ -281,7 +281,10 @@ LoadGeometry (
   mFbGeometry.Base       = (UINTN)FbBase;
   mFbGeometry.Width      = FixedPcdGet32 (PcdFrameBufferWidth);
   mFbGeometry.Height     = FixedPcdGet32 (PcdFrameBufferHeight);
-  mFbGeometry.PitchBytes = mFbGeometry.Width * FB_BPP;
+  mFbGeometry.PitchBytes = FixedPcdGet32 (PcdFrameBufferPitch);
+  if (mFbGeometry.PitchBytes == 0) {
+    mFbGeometry.PitchBytes = mFbGeometry.Width * FB_BPP;
+  }
 
   // Handed-off Geometry, valid only once its Magic is set
   Handoff = (CONST volatile FB_HANDOFF *)(UINTN)(FbBase + FbLength - FB_HANDOFF_OFFSET);

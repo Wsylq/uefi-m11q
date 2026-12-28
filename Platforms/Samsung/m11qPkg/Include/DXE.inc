@@ -15,7 +15,6 @@
   INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
   INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
   INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
-  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
   INF ArmPkg/Drivers/ArmGicDxe/ArmGicDxe.inf
   INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
   INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
@@ -27,11 +26,15 @@
   INF m11qPkg/Drivers/M11qBootMemoryDxe/M11qBootMemoryDxe.inf
 
   #
-  # UniXNU payload and XNU handoff. DarwinBoot is part of the firmware: a
-  # driver loaded from a volume is refused by the image verification.
+  # Display and kernel console must exist before DarwinBoot calls Print().
   #
-  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
-  INF DarwinBootPkg/Driver/DarwinBoot.inf
+  INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf
+  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+  INF EmbeddedPkg/SimpleTextInOutSerial/SimpleTextInOutSerial.inf
+  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
+  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
+  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
+  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
 
   #
   # Block IO and FAT for the initrd and the UniXNU payload volume
@@ -42,22 +45,18 @@
   INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
 
   #
-  # Console and boot manager
+  # UniXNU payload and XNU handoff. DarwinBoot is part of the firmware: a
+  # driver loaded from a volume is refused by the image verification.
   #
-  INF EmbeddedPkg/SimpleTextInOutSerial/SimpleTextInOutSerial.inf
-  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
-  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
-  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
-  INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
+  INF UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.inf
+  INF DarwinBootPkg/Driver/DarwinBoot.inf
+
+  #
+  # Boot manager
+  #
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
 
   #
   # SMBIOS identity is in m11q.fdf: listing it here as well puts the same
   # FILE_GUID in the FV twice and GenFv rejects the image.
   #
-
-  #
-  # Display: GOP over the framebuffer ABL already initialized. No m11q vendor
-  # DisplayDxe is included; this path remains subject to stride validation.
-  #
-  INF SiliciumPkg/Drivers/SimpleFbDxe/SimpleFbDxe.inf

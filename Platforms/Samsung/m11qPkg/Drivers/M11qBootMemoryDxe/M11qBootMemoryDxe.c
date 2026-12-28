@@ -17,6 +17,8 @@
 #define MIN_PIECE_SIZE    SIZE_16MB
 #define ADD_LIMIT         (3ULL * SIZE_1GB)
 #define ADD_BELOW         SIZE_4GB     // stay inside what the MMU setup maps
+#define XPU_HOLE_BASE     0x84A00000ULL
+#define XPU_HOLE_END      0x8EF00000ULL
 
 typedef struct {
   UINT64  Base;
@@ -160,6 +162,7 @@ AddMemory (
   UINTN                            PieceCount;
   UINTN                            ReservedCount;
   RANGE                            ReservedRanges[MAX_RANGES];
+  RANGE                            XpuHole;
   UINTN                            Index;
   UINTN                            Other;
   UINT64                           Added;
@@ -222,15 +225,20 @@ AddMemory (
   FreePool (Map);
 
   //
-  // Minus everything the DT reserves; what is left is added right away.
+  // Minus everything the DT reserves and the TZ/XPU protected hole; what is
+  // left is added right away.
   //
-  Added = 0;
+  XpuHole.Base = XPU_HOLE_BASE;
+  XpuHole.End  = XPU_HOLE_END;
+  Added        = 0;
   for (Index = 0; (Index < HoleCount) && (Added < ADD_LIMIT); Index++) {
     Pieces[0]  = Holes[Index];
     PieceCount = 1;
     for (Other = 0; Other < ReservedCount; Other++) {
       PieceCount = Subtract (Pieces, PieceCount, ReservedRanges[Other]);
     }
+
+    PieceCount = Subtract (Pieces, PieceCount, XpuHole);
 
     for (Other = 0; (Other < PieceCount) && (Added < ADD_LIMIT); Other++) {
       Base = ALIGN_VALUE (Pieces[Other].Base, SIZE_2MB);
